@@ -1,0 +1,62 @@
+function doGet(e) {
+  return ContentService.createTextOutput('OK');
+}
+
+function doPost(e) {
+  try {
+    var data = e.parameter || {};
+    var email = data.email;
+    var name = data.name || 'User';
+    var type = data.type || 'custom';
+    var subject = data.subject || 'ECST Notification - ' + type;
+    var body = data.body || '';
+
+    if (!email) {
+      return ContentService.createTextOutput('ERROR: missing email');
+    }
+
+    var htmlMessage = '<p>Hello ' + escapeHtml(name) + ',</p>';
+    if (body) {
+      htmlMessage += '<p>' + escapeHtml(body).replace(/\r?\n/g, '<br>') + '</p>';
+    } else {
+      htmlMessage += '<p>Your request has been processed for type: ' + escapeHtml(type) + '.</p>';
+    }
+
+    MailApp.sendEmail({
+      to: email,
+      subject: subject,
+      htmlBody: htmlMessage,
+      textBody: body || 'Hello ' + name + '\nYour request has been processed for type: ' + type + '.'
+    });
+
+    return ContentService.createTextOutput('SUCCESS');
+  } catch (err) {
+    return ContentService.createTextOutput('ERROR: ' + err.message);
+  }
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
